@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>富邦人壽 - 找出你的專屬守護方案</title>
+    <style>
+        /* --- 全域變數與溫馨富邦色系 --- */
+        :root {
+            --fubon-blue: #0077b6;
+            --fubon-dark-blue: #1d4e6f;
+            --fubon-teal: #2a9d8f;
+            --warm-orange: #e76f51;
+            --warm-amber: #f4a261;
+            --bg-gradient: linear-gradient(135deg, #fff5eb 0%, #fef9f3 50%, #f0f9f8 100%);
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --text-main: #3d405b;
+            --text-sub: #6c757d;
+            --shadow-soft: 0 14px 36px rgba(244, 162, 97, 0.16);
+            --shadow-hover: 0 16px 36px rgba(42, 157, 143, 0.22);
+            --radius-lg: 28px;
+            --radius-md: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- 背景裝飾泡泡動畫 --- */
+        .bg-bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(244, 162, 97, 0.18), rgba(233, 196, 106, 0.08));
+            animation: float 10s infinite ease-in-out;
+        }
+
+        .bubble:nth-child(1) { width: 260px; height: 260px; top: -60px; left: -60px; animation-duration: 14s; }
+        .bubble:nth-child(2) { width: 180px; height: 180px; bottom: 8%; right: -40px; animation-duration: 16s; animation-delay: 2s; background: linear-gradient(135deg, rgba(42, 157, 143, 0.12), rgba(0, 150, 199, 0.05)); }
+        .bubble:nth-child(3) { width: 120px; height: 120px; top: 38%; left: 8%; animation-duration: 11s; animation-delay: 1s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        /* --- 主容器卡片 --- */
+        .game-container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-soft);
+            padding: 36px 28px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+        }
+
+        /* --- 頂部品牌識別 --- */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--warm-amber), var(--fubon-teal));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+            box-shadow: 0 4px 12px rgba(244, 162, 97, 0.35);
+        }
+
+        .brand-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--fubon-dark-blue);
+            letter-spacing: 1px;
+        }
+
+        /* --- 進度條 --- */
+        .progress-wrapper {
+            margin-bottom: 28px;
+            display: none;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--warm-amber), var(--fubon-teal));
+            border-radius: 99px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* --- 畫面切換管理 --- */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- 開始畫面 --- */
+        .intro-screen {
+            text-align: center;
+        }
+
+        .hero-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            display: inline-block;
+            animation: bounce 2.5s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .intro-title {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--fubon-dark-blue);
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .intro-desc {
+            font-size: 1rem;
+            color: var(--text-sub);
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        /* --- 按鈕通用樣式 --- */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--warm-orange), var(--warm-amber));
+            color: white;
+            border: none;
+            padding: 16px 36px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            border-radius: 99px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(231, 111, 81, 0.32);
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(231, 111, 81, 0.42);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0, 119, 182, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--fubon-teal);
+            border: 2px solid var(--fubon-teal);
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            margin-top: 12px;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f9f8;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f9ff;
+        }
+
+        /* --- 問題畫面 --- */
+        .question-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 24px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .option-card {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--radius-md);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card:hover {
+            border-color: var(--warm-amber);
+            background: #fffaf5;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(244, 162, 97, 0.16);
+        }
+
+        .option-card:active {
+            transform: scale(0.98);
+        }
+
+        .option-emoji {
+            font-size: 2rem;
+            min-width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            border-radius: 12px;
+            transition: background 0.25s ease;
+        }
+
+        .option-card:hover .option-emoji {
+            background: #e0f2fe;
+        }
+
+        .option-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .option-sub {
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin-top: 2px;
+            font-weight: 400;
+        }
+
+        /* --- 載入分析畫面 --- */
+        .loading-screen {
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        .spinner {
+            width: 56px;
+            height: 56px;
+            border: 5px solid #e0f2fe;
+            border-top-color: var(--fubon-blue);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* --- 結果畫面 --- */
+        .result-screen {
+            text-align: center;
+        }
+
+        .result-badge {
+            display: inline-block;
+            background: #fff3e6;
+            color: var(--warm-orange);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 16px;
+            border-radius: 99px;
+            margin-bottom: 12px;
+        }
+
+        .result-icon {
+            font-size: 4.5rem;
+            margin: 8px 0;
+            display: inline-block;
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-product-name {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--fubon-dark-blue);
+            margin-bottom: 12px;
+        }
+
+        .result-card {
+            background: #fffcf9;
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 24px;
+            text-align: left;
+            border-left: 5px solid var(--warm-amber);
+            box-shadow: 0 4px 14px rgba(244, 162, 97, 0.08);
+        }
+
+        .result-desc {
+            font-size: 0.98rem;
+            color: var(--text-sub);
+            line-height: 1.65;
+            margin-bottom: 14px;
+        }
+
+        .result-features {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .result-features li {
+            font-size: 0.92rem;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .result-features li::before {
+            content: "✔";
+            color: var(--fubon-teal);
+            font-weight: bold;
+        }
+
+        /* --- 提示訊息框 (取代 alert) --- */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 99px;
+            font-size: 0.9rem;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            z-index: 100;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* --- RWD 調整 --- */
+        @media (max-width: 480px) {
+            .game-container {
+                padding: 28px 20px;
+            }
+            .intro-title {
+                font-size: 1.5rem;
+            }
+            .question-title {
+                font-size: 1.2rem;
+            }
+            .result-product-name {
+                font-size: 1.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景裝飾泡泡 -->
+    <div class="bg-bubbles">
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+        <div class="bubble"></div>
+    </div>
+
+    <!-- 主遊戲容器 -->
+    <main class="game-container">
+        <!-- 品牌識別 -->
+        <div class="brand-header">
+            <div class="brand-logo">富</div>
+            <div class="brand-name">富邦人壽 暖心守護</div>
+        </div>
+
+        <!-- 進度條 -->
+        <div class="progress-wrapper" id="progressWrapper">
+            <div class="progress-info">
+                <span id="stepText">第 1 題 / 共 3 題</span>
+                <span id="percentText">33%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <!-- 1. 開始畫面 -->
+        <section class="screen active intro-screen" id="introScreen">
+            <div class="hero-icon">👨‍👩‍👧‍👦</div>
+            <h1 class="intro-title">為最愛的家人<br>找一份最安心的守護！</h1>
+            <p class="intro-desc">
+                無論是日常的溫柔陪伴，還是對未來的長遠規劃，<br>
+                只需 30 秒，讓我們陪您一起挑選出最適合的暖心方案。
+            </p>
+            <button class="btn-primary" id="startBtn">
+                開啟守護測驗 ➔
+            </button>
+        </section>
+
+        <!-- 2. 問題畫面 -->
+        <section class="screen" id="questionScreen">
+            <h2 class="question-title" id="questionTitle">題目載入中...</h2>
+            <div class="options-grid" id="optionsGrid">
+                <!-- 選項將由 JS 動態生成 -->
+            </div>
+        </section>
+
+        <!-- 3. 分析中畫面 -->
+        <section class="screen loading-screen" id="loadingScreen">
+            <div class="spinner"></div>
+            <h2 class="question-title" style="margin-bottom: 8px;">正在分析你的需求...</h2>
+            <p class="intro-desc" style="margin-bottom: 0;">為您比對最合適的富邦保障方案</p>
+        </section>
+
+        <!-- 4. 結果畫面 -->
+        <section class="screen result-screen" id="resultScreen">
+            <div class="result-badge">🎉 專屬推薦方案</div>
+            <div class="result-icon" id="resultIcon">🛡️</div>
+            <h2 class="result-product-name" id="resultName">個人保險</h2>
+            
+            <div class="result-card">
+                <p class="result-desc" id="resultDesc">說明文字</p>
+                <ul class="result-features" id="resultFeatures">
+                    <!-- 特色清單由 JS 動態生成 -->
+                </ul>
+            </div>
+
+            <div style="display: flex; flex-direction: column; align-items: center;">
+                <button class="btn-primary" id="ctaBtn">
+                    查看詳細方案 ➔
+                </button>
+                <div style="display: flex; gap: 12px; width: 100%; max-width: 280px; margin-top: 12px;">
+                    <button class="btn-secondary" id="restartBtn" style="margin-top: 0; padding: 12px 16px; flex: 1;">
+                        重新測驗
+                    </button>
+                    <a href="https://iwebart.github.io/ra-yang/" class="btn-secondary" style="margin-top: 0; padding: 12px 16px; flex: 1; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;">
+                        返回主畫面
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 提示訊息框 -->
+    <div class="toast" id="toast">已為您開啟方案說明！</div>
+
+    <script>
+        // --- 產品資料庫 (對應圖片上的 4 項產品) ---
+        const products = {
+            personal: {
+                name: "個人保險",
+                icon: "🛡️",
+                url: "https://www.fubon.com/life/product/personal",
+                desc: "您目前最重視自己與家人的生活保障與未來規劃。富邦「個人保險」提供多元的醫療、壽險與退休規劃，陪您安心度過人生每個重要階段。",
+                features: [
+                    "涵蓋醫療、意外、重大傷病全方位守護",
+                    "彈性搭配壽險與退休理財規劃",
+                    "依個人年齡與預算量身打造"
+                ]
+            },
+            group: {
+                name: "團體保險",
+                icon: "🏢",
+                url: "https://www.fubon.com/life/product/group",
+                desc: "您是企業主或負責員工福利的關鍵推手！富邦「團體保險」能協助企業以更優惠的成本，為全體團隊打造堅強的保障後盾，提升企業向心力。",
+                features: [
+                    "企業專屬專案，保費實惠保障完整",
+                    "提升員工福利與企業留才競爭力",
+                    "專業企業服務團隊，簡化行政投保流程"
+                ]
+            },
+            mortgage: {
+                name: "房屋貸款",
+                icon: "🏠",
+                url: "https://www.fubon.com/life/product/mortgage",
+                desc: "您正準備迎接成家夢想或進行資產靈活配置！富邦「房屋貸款」提供具競爭力的利率與彈性的還款條件，助您輕鬆實現理想居家生活。",
+                features: [
+                    "購屋、轉貸、增貸多種方案靈活選擇",
+                    "專業估價與快速審核流程",
+                    "多元還款方式，減輕每月資金壓力"
+                ]
+            },
+            employee: {
+                name: "集團員工投保",
+                icon: "🌟",
+                url: "https://www.fubon.com/life/product/employees",
+                desc: "歡迎富邦集團的夥伴！透過「集團員工投保」專屬通道，您可以享有集團員工獨有的優惠條件與快捷服務，為自己與家人加碼升級保障。",
+                features: [
+                    "集團員工專屬費率與加碼福利",
+                    "線上快速試算與便捷投保體驗",
+                    "涵蓋本人及眷屬的優惠保障方案"
+                ]
+            }
+        };
+
+        // --- 測驗題庫與計分權重 ---
+        const questions = [
+            {
+                title: "目前您是以什麼身分來尋找方案呢？",
+                options: [
+                    {
+                        emoji: "🙋",
+                        text: "為自己或家人規劃",
+                        sub: "想了解個人保障或買房需求",
+                        scores: { personal: 2, mortgage: 1, group: 0, employee: 0 }
+                    },
+                    {
+                        emoji: "💼",
+                        text: "企業主 / 人資 / 採購",
+                        sub: "想為公司團隊規劃員工福利保障",
+                        scores: { personal: 0, mortgage: 0, group: 4, employee: 0 }
+                    },
+                    {
+                        emoji: "🤝",
+                        text: "富邦集團員工本人",
+                        sub: "想享有集團專屬的員工優惠",
+                        scores: { personal: 0, mortgage: 0, group: 0, employee: 5 }
+                    }
+                ]
+            },
+            {
+                title: "您現階段最迫切的目標是什麼？",
+                options: [
+                    {
+                        emoji: "🩺",
+                        text: "建立醫療與生活防護網",
+                        sub: "擔心突發意外、生病或退休規劃",
+                        scores: { personal: 3, mortgage: 0, group: 1, employee: 1 }
+                    },
+                    {
+                        emoji: "🏡",
+                        text: "買房成家或資金周轉",
+                        sub: "尋找適合的房貸利率與彈性方案",
+                        scores: { personal: 0, mortgage: 4, group: 0, employee: 0 }
+                    },
+                    {
+                        emoji: "👥",
+                        text: "照顧團隊或運用專屬福利",
+                        sub: "團險規劃或使用員工優惠費率",
+                        scores: { personal: 0, mortgage: 0, group: 3, employee: 3 }
+                    }
+                ]
+            },
+            {
+                title: "如果只能選一個，您最看重方案的什麼特色？",
+                options: [
+                    {
+                        emoji: "✨",
+                        text: "量身打造的個人保障",
+                        sub: "隨時隨地守護我與摯愛家人",
+                        scores: { personal: 3, mortgage: 0, group: 0, employee: 1 }
+                    },
+                    {
+                        emoji: "💰",
+                        text: "彈性利率與大額資金支援",
+                        sub: "讓夢想中的家早日實現",
+                        scores: { personal: 0, mortgage: 4, group: 0, employee: 0 }
+                    },
+                    {
+                        emoji: "🏆",
+                        text: "團體優惠與專屬快速通道",
+                        sub: "高 CP 值的企業/員工限定福利",
+                        scores: { personal: 0, mortgage: 0, group: 2, employee: 2 }
+                    }
+                ]
+            }
+        ];
+
+        // --- 遊戲狀態 ---
+        let currentQuestionIndex = 0;
+        let userScores = { personal: 0, group: 0, mortgage: 0, employee: 0 };
+        let currentWinnerKey = "personal";
+
+        // --- DOM 元素 ---
+        const introScreen = document.getElementById("introScreen");
+        const questionScreen = document.getElementById("questionScreen");
+        const loadingScreen = document.getElementById("loadingScreen");
+        const resultScreen = document.getElementById("resultScreen");
+        const progressWrapper = document.getElementById("progressWrapper");
+        const progressFill = document.getElementById("progressFill");
+        const stepText = document.getElementById("stepText");
+        const percentText = document.getElementById("percentText");
+        const questionTitle = document.getElementById("questionTitle");
+        const optionsGrid = document.getElementById("optionsGrid");
+        const startBtn = document.getElementById("startBtn");
+        const restartBtn = document.getElementById("restartBtn");
+        const ctaBtn = document.getElementById("ctaBtn");
+        const toast = document.getElementById("toast");
+
+        // --- 切換畫面工具函式 ---
+        function showScreen(screenEl) {
+            [introScreen, questionScreen, loadingScreen, resultScreen].forEach(el => {
+                el.classList.remove("active");
+            });
+            screenEl.classList.add("active");
+        }
+
+        // --- 顯示 Toast 提示 (取代 alert) ---
+        function showToast(msg) {
+            toast.textContent = msg;
+            toast.classList.add("show");
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2500);
+        }
+
+        // --- 開始遊戲 ---
+        function startGame() {
+            currentQuestionIndex = 0;
+            userScores = { personal: 0, group: 0, mortgage: 0, employee: 0 };
+            progressWrapper.style.display = "block";
+            renderQuestion();
+            showScreen(questionScreen);
+        }
+
+        // --- 渲染題目與選項 ---
+        function renderQuestion() {
+            const q = questions[currentQuestionIndex];
+            const total = questions.length;
+            const progress = Math.round(((currentQuestionIndex + 1) / total) * 100);
+
+            // 更新進度條
+            stepText.textContent = `第 ${currentQuestionIndex + 1} 題 / 共 ${total} 題`;
+            percentText.textContent = `${progress}%`;
+            progressFill.style.width = `${progress}%`;
+
+            // 更新題目標題
+            questionTitle.textContent = q.title;
+            optionsGrid.innerHTML = "";
+
+            // 動態生成選項按鈕
+            q.options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "option-card";
+                btn.innerHTML = `
+                    <div class="option-emoji">${opt.emoji}</div>
+                    <div>
+                        <div class="option-text">${opt.text}</div>
+                        <div class="option-sub">${opt.sub}</div>
+                    </div>
+                `;
+                btn.addEventListener("click", () => handleSelectOption(opt.scores));
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        // --- 處理選擇答案 ---
+        function handleSelectOption(scores) {
+            // 累加權重分數
+            for (const key in scores) {
+                if (userScores.hasOwnProperty(key)) {
+                    userScores[key] += scores[key];
+                }
+            }
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < questions.length) {
+                // 重新觸發淡入動畫
+                questionScreen.classList.remove("active");
+                setTimeout(() => {
+                    renderQuestion();
+                    questionScreen.classList.add("active");
+                }, 150);
+            } else {
+                // 進入分析畫面
+                progressWrapper.style.display = "none";
+                showScreen(loadingScreen);
+                setTimeout(showResult, 1000);
+            }
+        }
+
+        // --- 計算並顯示結果 ---
+        function showResult() {
+            let maxScore = -1;
+            let winner = "personal";
+
+            for (const key in userScores) {
+                if (userScores[key] > maxScore) {
+                    maxScore = userScores[key];
+                    winner = key;
+                }
+            }
+
+            currentWinnerKey = winner;
+            const product = products[winner];
+
+            document.getElementById("resultIcon").textContent = product.icon;
+            document.getElementById("resultName").textContent = product.name;
+            document.getElementById("resultDesc").textContent = product.desc;
+
+            const featuresList = document.getElementById("resultFeatures");
+            featuresList.innerHTML = "";
+            product.features.forEach(feat => {
+                const li = document.createElement("li");
+                li.textContent = feat;
+                featuresList.appendChild(li);
+            });
+
+            showScreen(resultScreen);
+        }
+
+        // --- 綁定事件 ---
+        startBtn.addEventListener("click", startGame);
+        restartBtn.addEventListener("click", startGame);
+        ctaBtn.addEventListener("click", () => {
+            const product = products[currentWinnerKey];
+            showToast(`正在前往富邦人壽「${product.name}」專屬頁面...`);
+            // 依據推薦結果在新分頁開啟對應的產品頁面
+            window.open(product.url, "_blank", "noopener,noreferrer");
+        });
+    </script>
+</body>
+</html>
